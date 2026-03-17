@@ -1,0 +1,10 @@
+%let _sasws_=/clinical/workspaces;
+%if %length(%bquote(&_sasprogramfile))>0 %then %do;
+    %let _sasfilepath_=%sysfunc(transtrn(%bquote(&_sasprogramfile),%bquote(&_sasws_),));
+    %let _sasfilelocation=%substr(%bquote(&_sasfilepath_),1,%sysfunc(find(%bquote(&_sasfilepath_),/,-%length(%bquote(&_sasfilepath_))))-1);
+%end;
+%else %do;
+    %let _sasfilepath_=%nrquote(%nrstr());
+    %let _sasfilelocation=%nrquote(%nrstr());
+%end;
+%let _sasinstance_=%bquote(&_clientapp);
