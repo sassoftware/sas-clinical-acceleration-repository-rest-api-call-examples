@@ -133,3 +133,37 @@ NOTE: SAS Clinical Acceleration Macro: Either the path is incorrect or the desir
 ```
 %ca_getType(ca_path= /TopContext);
 ```
+
+## ca_getVersions
+### Description:
+This macro is used to get the version history of a specified repository file.
+### Clinical Acceleration APIs used:
+[getRepositoryItemByPath](https://developer.sas.com/rest-apis/clinicalRepository-v3/getRepositoryItemByPath)
+
+[getVersions](https://developer.sas.com/rest-apis/clinicalRepository-v3/getVersions)
+### Macro Parameters:  
+ca_path : The path for the file to get the version history of  
+sas_dsname : Name of the output dataset (Default: WORK.CAGETVERSIONS)
+### Output:
+Message in the SAS log, SAS dataset containing one row per file version, and the macro variable CA_VERSIONS_TOTALCOUNT containing the number of versions.
+##### Sucessful log message:
+```
+NOTE: SAS Clinical Acceleration Macro: Returned 2 version(s) of /TopContext/file.sas
+NOTE: SAS Clinical Acceleration Macro: Results written to work.caGetVersions
+```
+##### Unsucessful log messages:
+```
+ERROR: SAS Clinical Acceleration Macro: Item not found, get versions unsuccessful.
+NOTE: SAS Clinical Acceleration Macro: No resource with the path "/TopContext/file.sas" was found.
+NOTE: SAS Clinical Acceleration Macro: Either the path is incorrect or the desired resource does not exist.
+```
+```
+ERROR: SAS Clinical Acceleration Macro: Cannot get versions of /TopContext
+NOTE: SAS Clinical Acceleration Macro: No resource with the specified identifier was found.
+NOTE: SAS Clinical Acceleration Macro: Either the identifier is incorrect or the desired resource does not exist.
+```
+### Example Calls:
+```
+%ca_getVersions(ca_path=/TopContext/file.sas);  
+%ca_getVersions(ca_path=/TopContext/file.sas, sas_dsname=WORK.VERSIONS);
+```
