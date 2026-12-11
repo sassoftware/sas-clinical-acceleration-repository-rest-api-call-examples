@@ -167,3 +167,158 @@ NOTE: SAS Clinical Acceleration Macro: Either the identifier is incorrect or the
 %ca_getVersions(ca_path=/TopContext/file.sas);  
 %ca_getVersions(ca_path=/TopContext/file.sas, sas_dsname=WORK.VERSIONS);
 ```
+
+## ca_createContext
+### Description:
+This macro is used to create a context in a specified Clinical Repository location. If the context already exists, it is left unchanged.
+### Clinical Acceleration APIs used:
+[getRepositoryItemByPath](https://developer.sas.com/rest-apis/clinicalRepository-v3/getRepositoryItemByPath)
+
+[createRepositoryItem](https://developer.sas.com/rest-apis/clinicalRepository-v3/createRepositoryItem)
+### Macro Parameters:  
+ca_path : The path for the context to be created  
+ca_typeid : The context type id  
+ca_owner : An optional owner for the context  
+ca_description : An optional description for the context
+### Output:
+Message in the SAS log and the macro variables CA_CONTEXTID and CA_CONTEXT_STATUS.
+##### Successful log message:
+```
+NOTE: SAS Clinical Acceleration Macro: Context was created: /TopContext/Study1
+NOTE: SAS Clinical Acceleration Macro: Context id: <context-id>
+```
+##### Existing context log message:
+```
+NOTE: SAS Clinical Acceleration Macro: Context already exists: /TopContext/Study1
+```
+##### Unsuccessful log message:
+```
+ERROR: SAS Clinical Acceleration Macro: Parent not found, create context unsuccessful.
+NOTE: SAS Clinical Acceleration Macro: No resource with the path "/TopContext" was found.
+```
+### Example Call:
+```
+%ca_createContext(ca_path=/TopContext/Study1, ca_typeid=level2);
+```
+
+## ca_createGroup
+### Description:
+This macro is used to create a group in a specified Clinical Repository context.
+### Clinical Acceleration APIs used:
+[getRepositoryItemByPath](https://developer.sas.com/rest-apis/clinicalRepository-v3/getRepositoryItemByPath)
+
+[createGroup](https://developer.sas.com/rest-apis/clinicalRepository-v3/createGroup)
+### Macro Parameters:  
+ca_path : The path of the owning context  
+ca_group : The name of the group  
+ca_description : An optional description for the group
+### Output:
+Message in the SAS log and the macro variables CA_GROUPID and CA_GROUP_STATUS.
+##### Successful log message:
+```
+NOTE: SAS Clinical Acceleration Macro: Group was created: StudyGroup at /TopContext/Study1
+NOTE: SAS Clinical Acceleration Macro: Group id: <group-id>
+```
+##### Existing group log message:
+```
+NOTE: SAS Clinical Acceleration Macro: Group already exists: StudyGroup at /TopContext/Study1
+```
+##### Unsuccessful log message:
+```
+ERROR: SAS Clinical Acceleration Macro: Context /MissingContext does not exist or is not accessible.
+```
+### Example Calls:
+```
+%ca_createGroup(ca_path=/TopContext/Study1, ca_group=StudyGroup);
+%ca_createGroup(ca_path=/TopContext/Study1, ca_group=StudyGroup, ca_description=Study 1 group);
+```
+
+## ca_getGroupId
+### Description:
+This macro is used to get the id of a named group in a specified context.
+### Clinical Acceleration APIs used:
+[getRepositoryItemByPath](https://developer.sas.com/rest-apis/clinicalRepository-v3/getRepositoryItemByPath)
+
+[getGroupsByContext](https://developer.sas.com/rest-apis/clinicalRepository-v3/getGroupsByContext)
+### Macro Parameters:  
+ca_path : The path of the context  
+ca_group : The name of the group
+### Output:
+The macro variables CA_GROUPID and CA_GROUP_EXISTS. CA_GROUPID contains the group id when found; CA_GROUP_EXISTS is 1 when found and 0 otherwise.
+##### Successful log message:
+```
+No message is written when the group is found.
+```
+##### Unsuccessful log message:
+```
+NOTE: SAS Clinical Acceleration Macro: Context /MissingContext does not exist or is not accessible.
+```
+### Example Call:
+```
+%ca_getGroupId(ca_path=/TopContext/Study1, ca_group=StudyGroup);
+```
+
+## ca_addContextMember
+### Description:
+This macro is used to add a user or group member to a specified repository context.
+### Clinical Acceleration APIs used:
+[getRepositoryItemByPath](https://developer.sas.com/rest-apis/clinicalRepository-v3/getRepositoryItemByPath)
+
+[getGroupsByContext](https://developer.sas.com/rest-apis/clinicalRepository-v3/getGroupsByContext)
+
+[getMembership](https://developer.sas.com/rest-apis/clinicalRepository-v3/getMembership)
+
+[patchContextMembers](https://developer.sas.com/rest-apis/clinicalRepository-v3/patchContextMembers)
+### Macro Parameters:  
+ca_path : The path of the context  
+ca_member : The user id or group name  
+ca_member_type : USER or GROUP (Default: USER)  
+ca_member_path : The context path containing a group member
+### Output:
+Message in the SAS log and the macro variable CA_CONTEXTMEMBER_STATUS containing ADDED, EXISTS, MEMBERNOTFOUND, CONTEXTNOTFOUND or ERROR.
+##### Successful log message:
+```
+NOTE: SAS Clinical Acceleration Macro: Added group StudyGroup to context /TopContext/Study1
+```
+##### Existing member log message:
+```
+NOTE: SAS Clinical Acceleration Macro: StudyGroup is already a member of context /TopContext/Study1
+```
+### Example Calls:
+```
+%ca_addContextMember(ca_path=/TopContext/Study1, ca_member=exampleUser);
+%ca_addContextMember(ca_path=/TopContext/Study1, ca_member=StudyGroup, ca_member_type=GROUP, ca_member_path=/TopContext);
+```
+
+## ca_addGroupMember
+### Description:
+This macro is used to add a user or group member to a specified group.
+### Clinical Acceleration APIs used:
+[getRepositoryItemByPath](https://developer.sas.com/rest-apis/clinicalRepository-v3/getRepositoryItemByPath)
+
+[getGroupsByContext](https://developer.sas.com/rest-apis/clinicalRepository-v3/getGroupsByContext)
+
+[getGroup](https://developer.sas.com/rest-apis/clinicalRepository-v3/getGroup)
+
+[patchGroupMembers](https://developer.sas.com/rest-apis/clinicalRepository-v3/patchGroupMembers)
+### Macro Parameters:  
+ca_path : The path of the context containing the target group  
+ca_group : The name of the target group  
+ca_member : The user id or group name  
+ca_member_type : USER or GROUP (Default: USER)  
+ca_member_path : The context path containing a group member
+### Output:
+Message in the SAS log and the macro variable CA_GROUPMEMBER_STATUS containing ADDED, EXISTS, GROUPNOTFOUND, MEMBERNOTFOUND or ERROR.
+##### Successful log message:
+```
+NOTE: SAS Clinical Acceleration Macro: Added group StudyGroup to StudyGroup at /TopContext/Study1
+```
+##### Existing member log message:
+```
+NOTE: SAS Clinical Acceleration Macro: StudyGroup is already a member of StudyGroup at /TopContext/Study1
+```
+### Example Calls:
+```
+%ca_addGroupMember(ca_path=/TopContext/Study1, ca_group=StudyGroup, ca_member=exampleUser);
+%ca_addGroupMember(ca_path=/TopContext/Study1, ca_group=StudyGroup, ca_member=OtherGroup, ca_member_type=GROUP, ca_member_path=/TopContext);
+```
