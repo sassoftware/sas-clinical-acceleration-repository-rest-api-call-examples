@@ -55,7 +55,7 @@ NOTE: SAS Clinical Acceleration Macro: Either the path is incorrect or the desir
 
 ## ca_getChildren
 ### Description:
-This macro is used to get the children of a specified repository item.
+This macro is used to get the children of a specified repository item. All children are returned, however many there are. The macro requests them in pages of 500 and combines the pages in the output dataset.
 ### Clinical Acceleration APIs used:
 [getRepositoryItems](https://developer.sas.com/rest-apis/clinicalRepository-v3/getRepositoryItems)
 

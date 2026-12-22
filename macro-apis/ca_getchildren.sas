@@ -67,24 +67,49 @@ OPTIONS NOTES;
 %put NOTE: SAS Clinical Acceleration Macro: &message;
 %put NOTE: SAS Clinical Acceleration Macro: &remediation;
 %end;
-/********* get children of item using id **********/
+/********* get children of item using id, one page at a time **********/
+%if "&item_id" ne "null" %then %do;
+%let page_size = 500;
+%let page_start = 0;
+%let total_count = 0;
+%let more_pages = 1;
+%if %sysfunc(exist(&sas_dsname)) %then %do;
+proc sql;
+    drop table &sas_dsname;
+quit;
+%end;
+%do %while(&more_pages = 1);
 filename children temp;
 OPTIONS NONOTES;
-%if "&item_id" ne "null" %then %do;
 proc http 
 method="GET"
 oauth_bearer=sas_services
 url="&BASE_URI./clinicalRepository/repository/items/&item_id./children"
+query=("start"="&page_start" "limit"="&page_size")
 out=children;
 run;
+%if &SYS_PROCHTTP_STATUS_CODE ne 200 %then %do;
+%let more_pages = 0;
+OPTIONS NOTES;
+%put ERROR: SAS Clinical Acceleration Macro: Get children failed, HTTP status &SYS_PROCHTTP_STATUS_CODE..;
+%end;
+%else %do;
 libname children json;
-data &sas_dsname;
-    set children.ALLDATA;
+data _null_;
+    set children.root;
+    call symputx('total_count', count);
 run;
+proc append base=&sas_dsname data=children.ALLDATA force nowarn;
+run;
+libname children clear;
+%let page_start = %eval(&page_start + &page_size);
+%if &page_start >= &total_count %then %let more_pages = 0;
+%end;
+filename children clear;
+%end;
 OPTIONS NOTES;
 %put NOTE: SAS Clinical Acceleration Macro: Returned a list of items in &ca_path;
 %put NOTE: SAS Clinical Acceleration Macro: Results written to &sas_dsname;
 %end;
 libname item_id clear;
-libname children clear;
 %mend;
