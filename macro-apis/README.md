@@ -5,7 +5,7 @@ Many of these macros act on "repository items," which means they can be used on 
 
 ## ca_delete
 ### Description:
-This macro is used to delete a specified item from the repository. The item is moved to the recycle bin.
+This macro is used to delete a specified item from the repository. The item is permanently deleted, not moved to the recycle bin. Contexts can only be deleted this way, because Clinical Acceleration does not allow a context to be logically deleted. Permanently deleting an item requires the Permanently Delete Items privilege. For an item directly below the repository root, such as `/TopContext`, the macro also sends the `X-SAS-Clinical-Authorization: ADMIN` header.
 
 ### Clinical Acceleration APIs used:
 [getRepositoryItems](https://developer.sas.com/rest-apis/clinicalRepository-v3/getRepositoryItems)

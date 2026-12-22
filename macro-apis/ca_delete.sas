@@ -27,6 +27,7 @@
 /**********************************************************************************************/
 
 %macro ca_delete(ca_path);
+%local ca_admin;
 /* Base URI for the service call */
 %let BASE_URI=%sysfunc(getoption(servicesbaseurl));
 
@@ -63,13 +64,21 @@ OPTIONS NOTES;
 %end;
 /********* delete item using id **********/
 %if "&item_id" ne "null" %then %do;
+/* Top-level paths (one slash) need the ADMIN authorization header */
+%let ca_admin=0;
+%if %sysfunc(countc(&ca_path,/))=1 %then %let ca_admin=1;
 OPTIONS NONOTES;
 filename resp temp;
 proc http 
 method="DELETE"
 oauth_bearer=sas_services
-url="&BASE_URI./clinicalRepository/repository/items/&item_id"
+url="&BASE_URI./clinicalRepository/repository/items/&item_id?permanent=true"
 out=resp;
+headers "Accept"="application/json, application/vnd.sas.clinical.repository.container"
+%if &ca_admin=1 %then %do;
+        "X-SAS-Clinical-Authorization"="ADMIN"
+%end;
+        ;
 run;
 %if &SYS_PROCHTTP_STATUS_CODE NE 204 %then %do;
 libname resp json;
